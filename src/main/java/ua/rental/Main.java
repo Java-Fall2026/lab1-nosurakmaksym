@@ -9,12 +9,11 @@ import ua.rental.model.Property;
 import ua.rental.model.PropertyType;
 import ua.rental.repository.GenericRepository;
 
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
-
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 
 public class Main {
 
@@ -62,9 +61,15 @@ public class Main {
         );
         contractRepo.add(contract);
 
+        // Пошук (знайдено / не знайдено) для кожного з трьох репозиторіїв
+        System.out.println("Пошук існуючого орендодавця 1234567890: " + landlordRepo.findByIdentity("1234567890"));
+        System.out.println("Пошук відсутнього орендодавця 0000000000: " + landlordRepo.findByIdentity("0000000000"));
+
         System.out.println("Пошук існуючого об'єкта CAD-73-101: " + propertyRepo.findByIdentity("CAD-73-101"));
         System.out.println("Пошук відсутнього об'єкта CAD-99-999: " + propertyRepo.findByIdentity("CAD-99-999"));
-        System.out.println("Пошук договору CNT-2026-01: " + contractRepo.findByIdentity("CNT-2026-01") + "\n");
+
+        System.out.println("Пошук існуючого договору CNT-2026-01: " + contractRepo.findByIdentity("CNT-2026-01"));
+        System.out.println("Пошук відсутнього договору CNT-9999-99: " + contractRepo.findByIdentity("CNT-9999-99") + "\n");
 
         System.out.println("3. Додавання дубліката через add() та addIfAbsent()");
         Landlord duplicateLandlord = new Landlord("0987654321", "Олена Коваленко (копія)", "+380670000000");
