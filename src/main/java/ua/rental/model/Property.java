@@ -5,7 +5,7 @@ import ua.rental.util.RentalUtils;
 
 import java.util.Objects;
 
-public class Property extends BaseEntity {
+public class Property extends BaseEntity implements Comparable<Property> {
 
     private final String cadastralNumber;
     private final String address;
@@ -35,6 +35,12 @@ public class Property extends BaseEntity {
     public Landlord getLandlord() { return landlord; }
     public PropertyType getType() { return type; }
     public double getMonthlyRent() { return monthlyRent; }
+
+    @Override
+    public int compareTo(Property other) {
+        Objects.requireNonNull(other, "Other property must not be null");
+        return this.cadastralNumber.compareTo(other.cadastralNumber);
+    }
 
     @Override
     public boolean equals(Object o) {

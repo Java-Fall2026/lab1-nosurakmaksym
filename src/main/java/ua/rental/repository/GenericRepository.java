@@ -5,11 +5,13 @@ import org.slf4j.LoggerFactory;
 import ua.rental.exception.DuplicateIdentityException;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 public class GenericRepository<T> {
 
@@ -61,9 +63,7 @@ public class GenericRepository<T> {
             log.error("Attempted to pass null collection to addAll in {} repository", entityTypeName);
             throw new IllegalArgumentException("Items collection must not be null");
         }
-        for (T item : items) {
-            add(item);
-        }
+        items.forEach(this::add);
     }
 
     public boolean removeByIdentity(String identity) {
@@ -98,6 +98,41 @@ public class GenericRepository<T> {
         return List.copyOf(storage.values());
     }
 
+    public Stream<T> stream() {
+        return storage.values().stream();
+    }
+
+    public List<T> findAllSorted(Comparator<T> comparator) {
+        return findAllSorted("custom comparator", comparator);
+    }
+
+    public List<T> findAllSorted(String criterion, Comparator<T> comparator) {
+        if (comparator == null) {
+            log.error("Null comparator passed to findAllSorted in {} repository", entityTypeName);
+            throw new IllegalArgumentException("Comparator must not be null");
+        }
+        List<T> sorted = storage.values().stream()
+                .sorted(comparator)
+                .toList();
+        log.info("Sorted {} items in {} repository by [{}]", sorted.size(), entityTypeName, criterion);
+        return sorted;
+    }
+
+    public List<T> findAllSortedByIdentity(SortOrder order) {
+        if (order == null) {
+            log.error("Null SortOrder passed to findAllSortedByIdentity in {} repository", entityTypeName);
+            throw new IllegalArgumentException("SortOrder must not be null");
+        }
+        List<T> sorted = storage.entrySet().stream()
+                .sorted(order == SortOrder.DESC
+                        ? Map.Entry.<String, T>comparingByKey().reversed()
+                        : Map.Entry.comparingByKey())
+                .map(Map.Entry::getValue)
+                .toList();
+        log.info("Sorted {} items in {} repository by identity ({})", sorted.size(), entityTypeName, order);
+        return sorted;
+    }
+    
     public List<T> findAllMatching(Predicate<? super T> predicate) {
         if (predicate == null) {
             log.error("Null predicate passed to findAllMatching in {} repository", entityTypeName);
@@ -106,6 +141,10 @@ public class GenericRepository<T> {
         return storage.values().stream()
                 .filter(predicate)
                 .toList();
+    }
+
+    public String getEntityTypeName() {
+        return entityTypeName;
     }
 
     public int size() {
