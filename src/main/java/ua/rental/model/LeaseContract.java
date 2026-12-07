@@ -6,7 +6,7 @@ import ua.rental.util.RentalUtils;
 import java.time.LocalDate;
 import java.util.Objects;
 
-public class LeaseContract extends BaseEntity {
+public class LeaseContract extends BaseEntity implements Comparable<LeaseContract> {
 
     private final String contractNumber;
     private final Property property;
@@ -49,6 +49,12 @@ public class LeaseContract extends BaseEntity {
     public LocalDate getEndDate() { return endDate; }
     public double getDepositAmount() { return depositAmount; }
     public ContractStatus getStatus() { return status; }
+
+    @Override
+    public int compareTo(LeaseContract other) {
+        Objects.requireNonNull(other, "Other lease contract must not be null");
+        return this.contractNumber.compareTo(other.contractNumber);
+    }
 
     @Override
     public boolean equals(Object o) {
